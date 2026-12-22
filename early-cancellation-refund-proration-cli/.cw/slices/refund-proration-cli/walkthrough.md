@@ -24,14 +24,14 @@ bin/prorate                                              [bin/prorate:5]
 
 ## Unexpected Changes & Micro-Decision Lens
 
-- **Blast Radius**: Clean on business code. The 6 greenfield files specified in [design.md](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/.cw/slices/refund-proration-cli/design.md) were added (`bin/prorate`, `lib/refund_proration/{cli,calculator,formatter}.rb`, `test/{calculator,cli}_test.rb`). Outside those 6 files, `changed_files` also lists `.gitignore` and the 18 untracked `.agents/` paths from the repo cleanup commit `91d7d99`. No existing business files were edited.
+- **Blast Radius**: Clean on business code. The 6 greenfield files specified in [design.md](design.md) were added (`bin/prorate`, `lib/refund_proration/{cli,calculator,formatter}.rb`, `test/{calculator,cli}_test.rb`). Outside those 6 files, `changed_files` also lists `.gitignore` and the 18 untracked `.agents/` paths from the repo cleanup commit `91d7d99`. No existing business files were edited.
 - **Structural Delta / Autonomous Decisions**:
   1. `CLI.run` replaces `\r\n` with spaces in rescued error messages (`error.message.tr("\r\n", " ").strip`), guaranteeing single-line `stderr` output even if a malformed input contains newlines.
   2. Parsing, rounding, and dollar-formatting logic are organized as flat class methods (`parse_price_cents`, `parse_cancellation_date`, `calculate_half_up_refund_cents`, `format_cents_as_dollars`) in top-down reading order.
 
 ## L2 — Key Data-Transformation Drill-Downs
 
-### 1. CLI Parsing & Single-Line Error Boundary ([cli.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/cli.rb#L11-L41))
+### 1. CLI Parsing & Single-Line Error Boundary ([cli.rb](../../../lib/refund_proration/cli.rb#L11-L41))
 
 ```ruby
   def self.run(argv, stdout: $stdout, stderr: $stderr, today: Date.today)
@@ -76,7 +76,7 @@ bin/prorate                                              [bin/prorate:5]
   - Deleting `if arguments_copy.length > 0` silently ignores stray positional arguments like `ruby bin/prorate --price 29.99 extra`.
   - Deleting `.tr("\r\n", " ")` allows embedded newlines in error messages to violate the single-line `stderr` contract.
 
-### 2. Strict Price Parsing to Integer Cents ([calculator.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/calculator.rb#L43-L66))
+### 2. Strict Price Parsing to Integer Cents ([calculator.rb](../../../lib/refund_proration/calculator.rb#L43-L66))
 
 ```ruby
   PRICE_PATTERN = /\A(\d+)(?:\.(\d{1,2}))?\z/
@@ -117,7 +117,7 @@ bin/prorate                                              [bin/prorate:5]
   - Using `\A...\z` instead of `^...$` blocks trailing-newline bypasses like `"29.99\n"`.
   - Deleting the `fraction_text.length == 1` branch would turn `"10.5"` into `1005` cents (`10.05`) instead of `1050` cents (`10.50`).
 
-### 3. Exact Half-Up Integer Rounding ([calculator.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/calculator.rb#L90-L95))
+### 3. Exact Half-Up Integer Rounding ([calculator.rb](../../../lib/refund_proration/calculator.rb#L90-L95))
 
 ```ruby
   def self.calculate_half_up_refund_cents(price_cents, refundable_days, total_days)
@@ -136,7 +136,7 @@ bin/prorate                                              [bin/prorate:5]
 - **Why this works with zero floats**: Dividing `numerator / total_days` with remainder `r` rounds up when `2 * r >= total_days`. Adding `total_days` to `2 * numerator` before integer-dividing by `2 * total_days` carries `1` into the quotient at exact `.5` ties and above (valid for all non-negative `numerator` and positive `total_days`).
 - **Counterfactual**: Replacing this with floating-point `(price_cents * refundable_days / total_days.to_f).round` risks binary representation drift on exact half-way decimals.
 
-### 4. Output Formatting Boundary ([formatter.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/formatter.rb#L7-L39))
+### 4. Output Formatting Boundary ([formatter.rb](../../../lib/refund_proration/formatter.rb#L7-L39))
 
 ```ruby
   def self.format(breakdown, json: false)
@@ -172,6 +172,6 @@ bin/prorate                                              [bin/prorate:5]
 
 ## Step Into Follow-Ups
 
-- `RefundCalculator.parse_cancellation_date` ([calculator.rb:68](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/calculator.rb#L68)) — strict ISO format regex vs `Date.iso8601` calendar validation (e.g., `"2026-02-29"` vs `"2024-02-15"`).
-- `CLI.build_option_parser` ([cli.rb:43](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/cli.rb#L43)) — how Ruby's `OptionParser` handles `--price -10.00`, missing flag values, and unknown flags like `--foo`.
+- `RefundCalculator.parse_cancellation_date` ([calculator.rb:68](../../../lib/refund_proration/calculator.rb#L68)) — strict ISO format regex vs `Date.iso8601` calendar validation (e.g., `"2026-02-29"` vs `"2024-02-15"`).
+- `CLI.build_option_parser` ([cli.rb:43](../../../lib/refund_proration/cli.rb#L43)) — how Ruby's `OptionParser` handles `--price -10.00`, missing flag values, and unknown flags like `--foo`.
 - `test/cli_test.rb` (`test_executable_entrypoint_happy_path_and_error`) — end-to-end subprocess verification using `Open3.capture3` against `bin/prorate`.

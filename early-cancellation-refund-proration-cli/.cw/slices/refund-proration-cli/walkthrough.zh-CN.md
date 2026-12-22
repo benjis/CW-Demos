@@ -24,14 +24,14 @@ bin/prorate                                              [bin/prorate:5]
 
 ## 意外变更与微决策透视
 
-- **影响范围（Blast Radius）：** 业务代码干净。新增了 [design.md](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/.cw/slices/refund-proration-cli/design.md) 中约定的 6 个全新文件（`bin/prorate`、`lib/refund_proration/{cli,calculator,formatter}.rb`、`test/{calculator,cli}_test.rb`）。此外，`changed_files` 中还包含清理提交 `91d7d99` 新增的 `.gitignore` 以及取消 Git 跟踪的 18 个 `.agents/` 路径；未修改任何已有业务文件。
+- **影响范围（Blast Radius）：** 业务代码干净。新增了 [design.md](design.md) 中约定的 6 个全新文件（`bin/prorate`、`lib/refund_proration/{cli,calculator,formatter}.rb`、`test/{calculator,cli}_test.rb`）。此外，`changed_files` 中还包含清理提交 `91d7d99` 新增的 `.gitignore` 以及取消 Git 跟踪的 18 个 `.agents/` 路径；未修改任何已有业务文件。
 - **结构差异与自主微决策（Structural Delta）：**
   1. `CLI.run` 在输出 `stderr` 前将错误消息中的 `\r\n` 替换为空格（`error.message.tr("\r\n", " ").strip`），确保即使异常输入含换行符也能保持单行错误输出。
   2. 解析、舍入和金额格式化被组织为扁平的类方法（`parse_price_cents`、`parse_cancellation_date`、`calculate_half_up_refund_cents`、`format_cents_as_dollars`），遵循自顶向下的阅读顺序。
 
 ## L2 — 关键数据转换精读
 
-### 1. CLI 参数解析与单行错误边界（[cli.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/cli.rb#L11-L41)）
+### 1. CLI 参数解析与单行错误边界（[cli.rb](../../../lib/refund_proration/cli.rb#L11-L41)）
 
 ```ruby
   def self.run(argv, stdout: $stdout, stderr: $stderr, today: Date.today)
@@ -76,7 +76,7 @@ bin/prorate                                              [bin/prorate:5]
   - 删掉 `if arguments_copy.length > 0` 后，多余位置参数（如 `ruby bin/prorate --price 29.99 extra`）会被静默忽略。
   - 删掉 `.tr("\r\n", " ")` 后，输入中携带换行符时可能破坏 `stderr` 单行错误契约。
 
-### 2. 严格月费解析为整数分（[calculator.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/calculator.rb#L43-L66)）
+### 2. 严格月费解析为整数分（[calculator.rb](../../../lib/refund_proration/calculator.rb#L43-L66)）
 
 ```ruby
   PRICE_PATTERN = /\A(\d+)(?:\.(\d{1,2}))?\z/
@@ -117,7 +117,7 @@ bin/prorate                                              [bin/prorate:5]
   - 若将 `\A...\z` 写成 `^...$`，带尾部换行的非法输入 `"29.99\n"` 会绕过校验。
   - 若删掉 `fraction_text.length == 1` 分支，`"10.5"` 会被错误解析为 `1005` 分（`10.05`）而不是 `1050` 分（`10.50`）。
 
-### 3. 纯整数分精确 Half-Up 舍入（[calculator.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/calculator.rb#L90-L95)）
+### 3. 纯整数分精确 Half-Up 舍入（[calculator.rb](../../../lib/refund_proration/calculator.rb#L90-L95)）
 
 ```ruby
   def self.calculate_half_up_refund_cents(price_cents, refundable_days, total_days)
@@ -136,7 +136,7 @@ bin/prorate                                              [bin/prorate:5]
 - **原理说明：** 设 `numerator / total_days` 的余数为 `r`，当 `2 * r >= total_days` 时恰好需要向上进 1。因此在 `2 * numerator` 上先加 `total_days` 再整除 `2 * total_days`，即可在非负整数范围内实现零浮点、精确的 half-up 四舍五入。
 - **反事实检查：** 若改用浮点数 `(price_cents * refundable_days / total_days.to_f).round`，在恰好为 `.5` 的边界值上存在二进制浮点表示误差风险。
 
-### 4. 输出格式化边界（[formatter.rb](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/formatter.rb#L7-L39)）
+### 4. 输出格式化边界（[formatter.rb](../../../lib/refund_proration/formatter.rb#L7-L39)）
 
 ```ruby
   def self.format(breakdown, json: false)
@@ -172,6 +172,6 @@ bin/prorate                                              [bin/prorate:5]
 
 ## 可继续深入的入口（Step Into）
 
-- `RefundCalculator.parse_cancellation_date`（[calculator.rb:68](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/calculator.rb#L68)）—— 严格 ISO 格式正则与 `Date.iso8601` 闰年/合法日历日校验（如 `"2026-02-29"` 与 `"2024-02-15"`）。
-- `CLI.build_option_parser`（[cli.rb:43](file:///Users/benjis/Sources/CW-Demos/early-cancellation-refund-proration-cli/lib/refund_proration/cli.rb#L43)）—— Ruby `OptionParser` 如何处理 `--price -10.00`、缺失参数值以及未知选项 `--foo`。
+- `RefundCalculator.parse_cancellation_date`（[calculator.rb:68](../../../lib/refund_proration/calculator.rb#L68)）—— 严格 ISO 格式正则与 `Date.iso8601` 闰年/合法日历日校验（如 `"2026-02-29"` 与 `"2024-02-15"`）。
+- `CLI.build_option_parser`（[cli.rb:43](../../../lib/refund_proration/cli.rb#L43)）—— Ruby `OptionParser` 如何处理 `--price -10.00`、缺失参数值以及未知选项 `--foo`。
 - `test/cli_test.rb`（`test_executable_entrypoint_happy_path_and_error`）—— 通过 `Open3.capture3` 端到端验证可执行脚本 `bin/prorate` 的退出码、`stdout` 与 `stderr`。

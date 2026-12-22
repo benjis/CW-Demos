@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "active_slice": "refund-proration-cli",
+  "slices": {
+    "refund-proration-cli": {
+      "slice_id": "refund-proration-cli",
+      "title": "Early Cancellation Refund Proration CLI",
+      "status": "design_approved",
+      "design": {
+        "path": ".cw/slices/refund-proration-cli/design.md",
+        "sha256": "f0ec16b3de4340e1e3835cab0a3ed9ebc94e19be4857671d78420de13fc3caf0",
+        "revision": 1,
+        "approved_at": "2026-12-22T03:48:49.812Z",
+        "human_response": "Approved"
+      }
+    }
+  }
+}

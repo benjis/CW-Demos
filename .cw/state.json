@@ -5,13 +5,55 @@
     "refund-proration-cli": {
       "slice_id": "refund-proration-cli",
       "title": "Early Cancellation Refund Proration CLI",
-      "status": "design_approved",
+      "status": "completed",
       "design": {
         "path": ".cw/slices/refund-proration-cli/design.md",
         "sha256": "f0ec16b3de4340e1e3835cab0a3ed9ebc94e19be4857671d78420de13fc3caf0",
         "revision": 1,
         "approved_at": "2026-12-22T03:48:49.812Z",
         "human_response": "Approved"
+      },
+      "build": {
+        "base_commit": "a2b2be3f8c69472abe1642c397360b69eef3234c",
+        "branch": "main",
+        "source_commit": "91d7d9965bc5c476d58b7c5823d81202d51f8108",
+        "changed_files": [
+          ".agents/skills/cw-dev-build/DEV-BUILD",
+          ".agents/skills/cw-dev-build/SKILL.md",
+          ".agents/skills/cw-dev-build/scripts/finish_build.mjs",
+          ".agents/skills/cw-dev-build/scripts/start_build.mjs",
+          ".agents/skills/cw-dev-build/scripts/state.mjs",
+          ".agents/skills/cw-dev-build/scripts/verify_build_design.mjs",
+          ".agents/skills/cw-dev-design/DEV-BUILD",
+          ".agents/skills/cw-dev-design/SKILL.md",
+          ".agents/skills/cw-dev-design/assets/design-draft.md",
+          ".agents/skills/cw-dev-design/scripts/approve_design.mjs",
+          ".agents/skills/cw-dev-design/scripts/validate_draft.mjs",
+          ".agents/skills/cw-dev-design/scripts/validator.mjs",
+          ".agents/skills/cw-dev-learn/DEV-BUILD",
+          ".agents/skills/cw-dev-learn/SKILL.md",
+          ".agents/skills/cw-dev-learn/scripts/learning_store.mjs",
+          ".agents/skills/cw-dev-walkthrough/DEV-BUILD",
+          ".agents/skills/cw-dev-walkthrough/SKILL.md",
+          ".agents/skills/cw-dev-walkthrough/scripts/load_context.mjs",
+          ".gitignore",
+          "bin/prorate",
+          "lib/refund_proration/calculator.rb",
+          "lib/refund_proration/cli.rb",
+          "lib/refund_proration/formatter.rb",
+          "test/calculator_test.rb",
+          "test/cli_test.rb"
+        ],
+        "build_design_path": ".cw/slices/refund-proration-cli/build-design.md",
+        "test_commands": [
+          "ruby -Ilib -e 'Dir[\"test/*_test.rb\"].sort.each { |f| require File.expand_path(f) }'"
+        ],
+        "coverage": {
+          "tested": 8,
+          "gaps": 0
+        },
+        "verified_at": "2026-12-22T04:27:41.014Z",
+        "completed_at": "2026-12-22T04:27:41.184Z"
       }
     }
   }

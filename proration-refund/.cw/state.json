@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "active_slice": "proration-refund",
+  "slices": {
+    "proration-refund": {
+      "slice_id": "proration-refund",
+      "title": "Early Cancellation Refund Proration",
+      "status": "completed",
+      "design": {
+        "path": ".cw/slices/proration-refund/design.md",
+        "sha256": "e0df924ff2338d818943b087a101b3026691ba2349ac1360e61f887d8e8004c8",
+        "revision": 1,
+        "approved_at": "2026-12-24T05:30:51.302Z",
+        "human_response": "Approved"
+      },
+      "build": {
+        "base_commit": "044787b44af5f43a872ae3b2b6d48de88e6c6e2c",
+        "branch": "main",
+        "source_commit": "b247e38083bedb44fe5534683ad5b81283ac679e",
+        "changed_files": [
+          "proration-refund/.gitignore",
+          "proration-refund/package-lock.json",
+          "proration-refund/package.json",
+          "proration-refund/src/proration-refund.ts",
+          "proration-refund/tests/proration-refund.test.ts",
+          "proration-refund/tsconfig.json"
+        ],
+        "build_design_path": ".cw/slices/proration-refund/build-design.md",
+        "test_commands": [
+          "npm run typecheck && npm test"
+        ],
+        "coverage": {
+          "tested": 9,
+          "gaps": 0
+        },
+        "verified_at": "2026-12-24T05:57:47.421Z",
+        "completed_at": "2026-12-24T05:57:47.571Z"
+      }
+    }
+  }
+}

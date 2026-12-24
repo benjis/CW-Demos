@@ -1,4 +1,4 @@
-> Note: This is an optional, highly opinionated personal coding policy (loaded via cw-learn / ~/.config/cw/learnings/build.md). Comprehension Workflow does not enforce these rules by default—this file is included to show how strictly cw-build follows your own readability preferences.
+> Note: This is an optional, highly opinionated personal coding policy (loaded via cw-prefs / ~/.config/cw/prefs/build.md). Comprehension Workflow does not enforce these rules by default—this file is included to show how strictly cw-build follows your own readability preferences.
 
 # If I Don't Understand It, It's Bad Code: Why an Opinionated, Language-Agnostic Policy Beats Community Style Guides in the Agentic Era
 
